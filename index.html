@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Me × We Home Quiz</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Raleway:wght@500;800;900&family=Noto+Sans+Devanagari:wght@400;600;800&display=swap">
+<style>
+/* Layout: one game card on the Me × We pink/green diagonal bands, a little logo-walker crossing a path of houses as you answer */
+:root{
+  color-scheme:light;
+  --pink-bg:#FFEFF4; --pink-band:#F7C6D8; --green-band:#C1EABE;
+  --berry:#A8396A; --hot:#D61F6E; --forest:#2E6B2E; --moss:#0B9A41;
+  --ink:#14211A; --muted:#4A5545; --card:#FFFFFF; --chip:#FFF6F9; --chip-on:#0B9A41;
+  --display:"Raleway","Noto Sans Devanagari",Inter,Arial,sans-serif;
+  --body:"Inter","Noto Sans Devanagari",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--pink-bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none}
+.bg svg{width:100%;height:100%;display:block}
+.wrap{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column;align-items:center;gap:18px;padding-block:22px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:8px;font-family:"Raleway",Inter,sans-serif;font-weight:900;font-size:26px;letter-spacing:-.5px;color:#1F3A2A}
+.brand .x{color:var(--hot);padding:0 1px}
+.wm{font-family:"Raleway",Inter,sans-serif;font-weight:500;letter-spacing:-.3px;color:#1F3A2A;text-transform:none;white-space:nowrap}
+.wm .x{color:var(--hot);padding:0 1px}
+.wm .m{display:inline-block;line-height:1;transform:rotate(180deg);transform-origin:50% 0.59em}
+.eyebrow .wm{font-size:20px;letter-spacing:-.3px}
+.sub .wm{font-weight:800}
+.brand .m{display:inline-block;line-height:1;transform:rotate(180deg);transform-origin:50% 0.59em}
+.langbtn{font:600 14px var(--body);border:2px solid var(--forest);background:var(--card);color:var(--forest);border-radius:999px;padding:6px 12px;cursor:pointer}
+/* path progress */
+.path{width:100%;max-width:560px;position:relative;height:58px}
+.path .track{position:absolute;left:14px;right:14px;top:38px;height:6px;border-radius:6px;background:repeating-linear-gradient(90deg,#fff 0 12px,transparent 12px 20px)}
+.path .fill{position:absolute;left:14px;top:38px;height:6px;border-radius:6px;background:var(--moss);width:0;transition:width .5s cubic-bezier(.3,1.4,.5,1)}
+.path .house{position:absolute;right:0;top:12px;width:34px;height:34px}
+.walker{position:absolute;top:0;left:0;width:30px;height:44px;transition:left .5s cubic-bezier(.3,1.4,.5,1)}
+.walker svg{width:100%;height:100%;animation:bob .6s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-4px) rotate(4deg)}}
+/* card */
+.card{width:100%;max-width:560px;background:var(--card);border-radius:26px;padding:26px 22px 22px;box-shadow:0 8px 0 rgba(168,57,106,.18),0 18px 40px rgba(20,33,26,.10);display:flex;flex-direction:column;gap:16px}
+.card.enter{animation:pop .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{from{transform:translateY(24px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.eyebrow{font:700 13px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--moss);margin:0}
+h1{font-family:var(--display);font-weight:900;font-size:clamp(32px,8vw,46px);line-height:1.04;letter-spacing:-1px;color:var(--berry);margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:800;font-size:clamp(23px,5.6vw,28px);line-height:1.15;color:var(--forest);margin:0;text-wrap:balance}
+.sub{margin:0;color:var(--muted);font-size:17px}
+.help{margin:-6px 0 0;color:var(--muted);font-size:15px}
+.opts{display:grid;gap:10px}
+.opts.langs{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.opt{font:600 17px var(--body);text-align:left;width:100%;border:2.5px solid var(--forest);background:var(--chip);color:var(--ink);border-radius:16px;padding:13px 16px;cursor:pointer;box-shadow:0 4px 0 var(--forest);transition:transform .08s,box-shadow .08s,background .15s;display:flex;align-items:center;gap:12px}
+.opt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--forest)}
+.opt .tick{flex:0 0 22px;height:22px;border-radius:7px;border:2.5px solid var(--forest);background:#fff;display:grid;place-items:center}
+.opt.round .tick{border-radius:50%}
+.opt[aria-pressed="true"]{background:var(--chip-on);color:#fff}
+.opt[aria-pressed="true"] .tick{background:#fff}
+.opt[aria-pressed="true"] .tick::after{content:"";width:10px;height:10px;border-radius:3px;background:var(--hot)}
+.opt.round[aria-pressed="true"] .tick::after{border-radius:50%}
+.opt:focus-visible,.btn:focus-visible,.langbtn:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.langs .opt{justify-content:center;text-align:center;font-weight:700}
+input[type=text]{font:500 18px var(--body);width:100%;border:2.5px solid var(--forest);border-radius:14px;padding:13px 14px;background:#fff;color:var(--ink)}
+.other-in{margin-top:-2px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.btn{font:800 18px var(--body);border:0;border-radius:16px;padding:14px 22px;cursor:pointer;background:var(--hot);color:#fff;box-shadow:0 5px 0 #8E1748;transition:transform .08s,box-shadow .08s,opacity .2s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #8E1748}
+.btn[disabled]{opacity:.35;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--forest);box-shadow:none;padding:14px 6px;font-weight:700}
+.btn.green{background:var(--moss);box-shadow:0 5px 0 #06662A}
+.btn.green:active{box-shadow:0 1px 0 #06662A}
+.btn.wide{width:100%}
+.note{font-size:14px;color:var(--muted);margin:0}
+.num{font-family:"Raleway",Inter,sans-serif;font-weight:900;color:var(--berry)}
+.sel{user-select:all;font-weight:700;color:var(--forest)}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+@media (prefers-reduced-motion:reduce){.walker svg{animation:none}.card.enter{animation:none}.path .fill,.walker{transition:none}}
+</style>
+
+<div class="bg" aria-hidden="true">
+  <svg viewBox="0 0 794 1123" preserveAspectRatio="none">
+    <defs><pattern id="xm" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M15 15l6 6M21 15l-6 6" fill="none" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round"/></pattern></defs>
+    <rect width="794" height="1123" fill="#FFEFF4"/>
+    <polygon points="0,520 794,400 794,600 0,720" fill="#F7C6D8"/>
+    <polygon points="0,700 794,580 794,1123 0,1123" fill="#C1EABE"/>
+    <rect width="794" height="1123" fill="url(#xm)"/>
+  </svg>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div class="wrap">
+  <div class="top">
+    <div class="brand" aria-label="me × we">
+      <svg width="26" height="39" viewBox="0 0 200 300" aria-hidden="true"><polyline points="145,86 55,176 145,266" fill="none" stroke="#D61F6E" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><polyline points="55,86 145,176 55,266" fill="none" stroke="#0B9A41" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/><line x1="55" y1="176" x2="145" y2="266" stroke="#D61F6E" stroke-width="26" stroke-linecap="round"/><circle cx="50" cy="42" r="20" fill="#0B9A41"/><circle cx="150" cy="42" r="20" fill="#D61F6E"/></svg>
+      <span><span class="m">w</span>e<span class="x">×</span>we</span>
+    </div>
+    <button class="langbtn" id="langbtn" type="button" hidden>EN</button>
+  </div>
+
+  <div class="path" id="path" aria-hidden="true">
+    <div class="track"></div><div class="fill" id="fill"></div>
+    <svg class="house" viewBox="0 0 34 34"><path d="M4 16 17 5l13 11v14H4z" fill="#FFFFFF" stroke="#2E6B2E" stroke-width="2.5" stroke-linejoin="round"/><rect x="13" y="20" width="8" height="10" fill="#D61F6E"/></svg>
+    <div class="walker" id="walker"><svg viewBox="0 0 200 300"><polyline points="145,86 55,176 145,266" fill="none" stroke="#D61F6E" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><polyline points="55,86 145,176 55,266" fill="none" stroke="#0B9A41" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="42" r="24" fill="#0B9A41"/><circle cx="150" cy="42" r="24" fill="#D61F6E"/></svg></div>
+  </div>
+
+  <main class="card" id="card" aria-live="polite"></main>
+</div>
+
+<script>
+const PHONE_DISPLAY = "+34 697 70 19 50";
+const PHONE_WA = "34697701950";
+/* Paste your Google Apps Script web app URL here to save every answer to a Google Sheet. Empty = answers go by WhatsApp. */
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbw9eT2jmBnMERWj8vteDTUuY1404k9hB2LYYzQwTw6bDXOP9IcOMhyvcj_T1FcTCiYARA/exec";
+
+const LANGS = [["en","English"],["es","Español"],["ca","Català"],["fr","Français"],["it","Italiano"],["pt","Português"],["hi","हिन्दी"]];
+
+/* question set: ids, kinds. Options are filled per language; answers are stored as option indexes and sent in English. */
+const QS = {
+  city:{kind:"text"},
+  q1:{kind:"one"}, q2:{kind:"one"},
+  a3:{kind:"one"}, a4:{kind:"many"}, a5:{kind:"many"}, a6:{kind:"many"}, a7:{kind:"many"},
+  b3:{kind:"one"}, b4:{kind:"many"}, b5:{kind:"many"}, b6:{kind:"many"},
+  q8:{kind:"many"}, q9:{kind:"many"}, q10:{kind:"many"},
+  contact:{kind:"text",optional:true}
+};
+
+const T = {
+en:{ui:{title:"Sharing a home",sub:"10 quick questions about moving and living with other people. Takes 3 minutes.",lang:"Choose your language",start:"Let’s go",next:"Next",back:"Back",other:"Other",otherPh:"Tell us",many:"Pick all that apply",optional:"Optional",cityPh:"e.g. Barcelona",contactPh:"Email, WhatsApp or “yes”",done:"Thank you!",doneText:"Tap below to send your answers to Sisi on WhatsApp. Nothing is sent until you do.",send:"Send on WhatsApp",copy:"Copy my answers",copied:"Copied",again:"Start again",or:"Or send them to",step:"Question",of:"of"},
+ q:{city:["Which city do you live in now?"],
+ q1:["How many times have you moved home in the last year?",["0","1","2","3 or more"]],
+ q2:["In the last year, which of these did you do?",["Looked for a room or flatmates","Replaced a flatmate who left, or rented out a room","None of these"],"If both, pick the most recent."],
+ q3:["The last time you looked, how long did it take to find a place?",["Under 2 weeks","2–4 weeks","1–3 months","Longer"]],
+ q4:["Have you ever paid anything to find a room?",["An agency fee","A premium plan on a room or flatshare app or website","A deposit lost to a scam","Never paid"]],
+ q5:["The last time, how did you find the person?",["A property website (Idealista, SpareRoom, Craigslist…)","A flatshare or roommate app (Badi…)","Social media groups (Facebook, WhatsApp, Telegram)","Friends or word of mouth","University or employer housing","An agency"]],
+ q6:["Before moving in together, how did you meet?",["In person: a viewing or a coffee","Video call","Only messages","We didn’t meet at all"]],
+ q7:["Looking back, did it turn out to be a good fit?",["Yes","Partly","No","One of us left early"]],
+ q8:["Have you ever moved out, or wanted to, because of the people you lived with?",["Yes, I moved out","I wanted to, but didn’t","No"]],
+ q9:["What caused the most friction in your shared homes?",["Cleaning and chores","Bills and money","Noise or guests","Who uses the kitchen or living room, and when","Nothing really"]],
+ q10:["How did your last shared home organise chores and bills?",["A WhatsApp group","An app (Splitwise or similar)","A paper list","We didn’t"]],
+ contact:["Want early access to the pilot? Leave your email or WhatsApp."]}},
+es:{ui:{title:"Compartir casa",sub:"10 preguntas rápidas sobre mudanzas y vivir con otras personas. Son 3 minutos.",lang:"Elige tu idioma",start:"Vamos",next:"Siguiente",back:"Atrás",other:"Otra",otherPh:"Cuéntanos",many:"Elige todas las que apliquen",optional:"Opcional",cityPh:"p. ej. Barcelona",contactPh:"Email o WhatsApp",done:"¡Gracias!",doneText:"Toca abajo para enviar tus respuestas a Sisi por WhatsApp. No se envía nada hasta que lo hagas.",send:"Enviar por WhatsApp",copy:"Copiar mis respuestas",copied:"Copiado",again:"Empezar de nuevo",or:"O envíalas al",step:"Pregunta",of:"de"},
+ q:{city:["¿En qué ciudad vives ahora?"],
+ q1:["¿Cuántas veces te has mudado en el último año?",["0","1","2","3 o más"]],
+ q2:["En el último año, ¿cuál de estas cosas hiciste?",["Busqué habitación o compañeros de piso","Sustituí a un compañero que se fue, o alquilé una habitación","Ninguna"],"Si hiciste las dos, elige la más reciente."],
+ q3:["La última vez que buscaste, ¿cuánto tardaste en encontrar sitio?",["Menos de 2 semanas","2–4 semanas","1–3 meses","Más"]],
+ q4:["¿Alguna vez has pagado algo para encontrar habitación?",["Comisión de agencia","Un plan premium en una app o web de habitaciones","Una fianza perdida por una estafa","Nunca he pagado"]],
+ q5:["La última vez, ¿cómo encontraste a la persona?",["Un portal inmobiliario (Idealista, SpareRoom, Craigslist…)","Una app para compartir piso (Badi…)","Grupos en redes (Facebook, WhatsApp, Telegram)","Amigos o boca a boca","Residencia de la universidad o la empresa","Una agencia"]],
+ q6:["Antes de vivir juntos, ¿cómo os conocisteis?",["En persona: una visita o un café","Videollamada","Solo mensajes","No nos conocimos antes"]],
+ q7:["Mirando atrás, ¿encajasteis bien?",["Sí","En parte","No","Uno de los dos se fue antes de tiempo"]],
+ q8:["¿Alguna vez te has ido, o has querido irte, por la gente con la que vivías?",["Sí, me fui","Quise, pero no lo hice","No"]],
+ q9:["¿Qué causó más roces en tus pisos compartidos?",["Limpieza y tareas","Facturas y dinero","Ruido o visitas","Quién usa la cocina o el salón, y cuándo","Nada en especial"]],
+ q10:["En tu último piso compartido, ¿cómo organizabais tareas y facturas?",["Un grupo de WhatsApp","Una app (Splitwise o similar)","Una lista en papel","No lo organizábamos"]],
+ contact:["¿Quieres probar el piloto antes que nadie? Deja tu email o WhatsApp."]}},
+ca:{ui:{title:"Compartir casa",sub:"10 preguntes ràpides sobre mudances i viure amb altres persones. Són 3 minuts.",lang:"Tria la teva llengua",start:"Som-hi",next:"Següent",back:"Enrere",other:"Una altra",otherPh:"Explica-ho",many:"Tria totes les que hi apliquin",optional:"Opcional",cityPh:"p. ex. Barcelona",contactPh:"Correu o WhatsApp",done:"Gràcies!",doneText:"Toca a sota per enviar les respostes a la Sisi per WhatsApp. No s’envia res fins que ho facis.",send:"Envia per WhatsApp",copy:"Copia les meves respostes",copied:"Copiat",again:"Torna a començar",or:"O envia-les al",step:"Pregunta",of:"de"},
+ q:{city:["En quina ciutat vius ara?"],
+ q1:["Quantes vegades t’has mudat l’últim any?",["0","1","2","3 o més"]],
+ q2:["L’últim any, quina d’aquestes coses vas fer?",["Vaig buscar habitació o companys de pis","Vaig substituir un company que marxava, o vaig llogar una habitació","Cap"],"Si les vas fer totes dues, tria la més recent."],
+ q3:["L’última vegada que vas buscar, quant vas trigar a trobar lloc?",["Menys de 2 setmanes","2–4 setmanes","1–3 mesos","Més"]],
+ q4:["Alguna vegada has pagat alguna cosa per trobar habitació?",["Comissió d’agència","Un pla prèmium en una app o web d’habitacions","Una fiança perduda per una estafa","No he pagat mai"]],
+ q5:["L’última vegada, com vas trobar la persona?",["Un portal immobiliari (Idealista, SpareRoom, Craigslist…)","Una app per compartir pis (Badi…)","Grups a les xarxes (Facebook, WhatsApp, Telegram)","Amics o boca-orella","Residència de la universitat o l’empresa","Una agència"]],
+ q6:["Abans de viure junts, com us vau conèixer?",["En persona: una visita o un cafè","Videotrucada","Només missatges","No ens vam conèixer abans"]],
+ q7:["Mirant enrere, vau encaixar bé?",["Sí","En part","No","Un dels dos va marxar abans d’hora"]],
+ q8:["Alguna vegada has marxat, o has volgut marxar, per la gent amb qui vivies?",["Sí, vaig marxar","Ho vaig voler, però no ho vaig fer","No"]],
+ q9:["Què va causar més friccions als teus pisos compartits?",["Neteja i tasques","Factures i diners","Soroll o visites","Qui fa servir la cuina o el menjador, i quan","Res en especial"]],
+ q10:["Al teu últim pis compartit, com organitzàveu tasques i factures?",["Un grup de WhatsApp","Una app (Splitwise o similar)","Una llista en paper","No ho organitzàvem"]],
+ contact:["Vols provar el pilot abans que ningú? Deixa el teu correu o WhatsApp."]}},
+fr:{ui:{title:"Partager un logement",sub:"10 questions rapides sur les déménagements et la vie à plusieurs. 3 minutes.",lang:"Choisis ta langue",start:"C’est parti",next:"Suivant",back:"Retour",other:"Autre",otherPh:"Dis-nous",many:"Coche tout ce qui s’applique",optional:"Facultatif",cityPh:"ex. Barcelone",contactPh:"E-mail ou WhatsApp",done:"Merci !",doneText:"Appuie ci-dessous pour envoyer tes réponses à Sisi sur WhatsApp. Rien n’est envoyé avant.",send:"Envoyer sur WhatsApp",copy:"Copier mes réponses",copied:"Copié",again:"Recommencer",or:"Ou envoie-les au",step:"Question",of:"sur"},
+ q:{city:["Dans quelle ville vis-tu en ce moment ?"],
+ q1:["Combien de fois as-tu déménagé l’année dernière ?",["0","1","2","3 ou plus"]],
+ q2:["L’année dernière, qu’as-tu fait ?",["J’ai cherché une chambre ou des colocataires","J’ai remplacé un colocataire parti, ou loué une chambre","Rien de tout ça"],"Si les deux, choisis le plus récent."],
+ q3:["La dernière fois, combien de temps as-tu mis à trouver un logement ?",["Moins de 2 semaines","2–4 semaines","1–3 mois","Plus"]],
+ q4:["As-tu déjà payé quelque chose pour trouver une chambre ?",["Des frais d’agence","Un abonnement premium sur une appli ou un site de colocation","Une caution perdue à cause d’une arnaque","Jamais"]],
+ q5:["La dernière fois, comment as-tu trouvé la personne ?",["Un site immobilier (Idealista, SpareRoom, Craigslist…)","Une appli de colocation (Badi…)","Des groupes sur les réseaux (Facebook, WhatsApp, Telegram)","Des amis ou le bouche-à-oreille","Logement de l’université ou de l’employeur","Une agence"]],
+ q6:["Avant d’emménager ensemble, comment vous êtes-vous rencontrés ?",["En personne : une visite ou un café","Appel vidéo","Seulement par messages","On ne s’est pas rencontrés"]],
+ q7:["Avec le recul, ça a bien collé ?",["Oui","En partie","Non","L’un de nous est parti plus tôt"]],
+ q8:["As-tu déjà déménagé, ou voulu le faire, à cause des personnes avec qui tu vivais ?",["Oui, je suis parti(e)","J’ai voulu, mais je ne l’ai pas fait","Non"]],
+ q9:["Qu’est-ce qui a causé le plus de tensions dans tes colocations ?",["Le ménage et les tâches","Les factures et l’argent","Le bruit ou les invités","Qui utilise la cuisine ou le salon, et quand","Rien de particulier"]],
+ q10:["Dans ta dernière colocation, comment organisiez-vous les tâches et les factures ?",["Un groupe WhatsApp","Une appli (Splitwise ou autre)","Une liste papier","On ne s’organisait pas"]],
+ contact:["Envie de tester le pilote en avant-première ? Laisse ton e-mail ou ton WhatsApp."]}},
+it:{ui:{title:"Condividere casa",sub:"10 domande veloci su traslochi e vita con altre persone. 3 minuti.",lang:"Scegli la tua lingua",start:"Iniziamo",next:"Avanti",back:"Indietro",other:"Altro",otherPh:"Raccontaci",many:"Scegli tutte quelle valide",optional:"Facoltativo",cityPh:"es. Barcellona",contactPh:"Email o WhatsApp",done:"Grazie!",doneText:"Tocca qui sotto per inviare le risposte a Sisi su WhatsApp. Non viene inviato nulla finché non lo fai.",send:"Invia su WhatsApp",copy:"Copia le mie risposte",copied:"Copiato",again:"Ricomincia",or:"Oppure inviale al",step:"Domanda",of:"di"},
+ q:{city:["In che città vivi adesso?"],
+ q1:["Quante volte hai cambiato casa nell’ultimo anno?",["0","1","2","3 o più"]],
+ q2:["Nell’ultimo anno, cosa hai fatto?",["Ho cercato una stanza o coinquilini","Ho sostituito un coinquilino che se n’è andato, o affittato una stanza","Nessuna delle due"],"Se entrambe, scegli la più recente."],
+ q3:["L’ultima volta che hai cercato, quanto ci hai messo a trovare casa?",["Meno di 2 settimane","2–4 settimane","1–3 mesi","Di più"]],
+ q4:["Hai mai pagato qualcosa per trovare una stanza?",["Una commissione d’agenzia","Un piano premium su un’app o un sito di stanze","Una caparra persa per una truffa","Mai pagato"]],
+ q5:["L’ultima volta, come hai trovato la persona?",["Un portale immobiliare (Idealista, SpareRoom, Craigslist…)","Un’app per coinquilini (Badi…)","Gruppi social (Facebook, WhatsApp, Telegram)","Amici o passaparola","Alloggi dell’università o del datore di lavoro","Un’agenzia"]],
+ q6:["Prima di andare a vivere insieme, come vi siete conosciuti?",["Di persona: una visita o un caffè","Videochiamata","Solo messaggi","Non ci siamo conosciuti"]],
+ q7:["Ripensandoci, vi siete trovati bene?",["Sì","In parte","No","Uno di noi se n’è andato prima"]],
+ q8:["Ti è mai capitato di andartene, o di volerlo, per le persone con cui vivevi?",["Sì, me ne sono andato/a","Avrei voluto, ma non l’ho fatto","No"]],
+ q9:["Cosa ha creato più attriti nelle tue case condivise?",["Pulizie e faccende","Bollette e soldi","Rumore o ospiti","Chi usa la cucina o il soggiorno, e quando","Niente di particolare"]],
+ q10:["Nell’ultima casa condivisa, come organizzavate faccende e bollette?",["Un gruppo WhatsApp","Un’app (Splitwise o simile)","Una lista di carta","Non le organizzavamo"]],
+ contact:["Vuoi provare il progetto pilota in anteprima? Lascia la tua email o il tuo WhatsApp."]}},
+pt:{ui:{title:"Partilhar casa",sub:"10 perguntas rápidas sobre mudanças e viver com outras pessoas. São 3 minutos.",lang:"Escolhe o teu idioma",start:"Vamos",next:"Seguinte",back:"Voltar",other:"Outra",otherPh:"Conta-nos",many:"Escolhe todas as que se aplicam",optional:"Opcional",cityPh:"ex. Barcelona",contactPh:"Email ou WhatsApp",done:"Obrigado!",doneText:"Toca abaixo para enviar as respostas à Sisi por WhatsApp. Nada é enviado até o fazeres.",send:"Enviar por WhatsApp",copy:"Copiar as minhas respostas",copied:"Copiado",again:"Recomeçar",or:"Ou envia-as para",step:"Pergunta",of:"de"},
+ q:{city:["Em que cidade vives agora?"],
+ q1:["Quantas vezes mudaste de casa no último ano?",["0","1","2","3 ou mais"]],
+ q2:["No último ano, qual destas coisas fizeste?",["Procurei quarto ou colegas de casa","Substituí um colega que saiu, ou arrendei um quarto","Nenhuma"],"Se fizeste as duas, escolhe a mais recente."],
+ q3:["Da última vez que procuraste, quanto tempo demoraste a encontrar casa?",["Menos de 2 semanas","2–4 semanas","1–3 meses","Mais"]],
+ q4:["Alguma vez pagaste algo para encontrar quarto?",["Uma comissão de agência","Um plano premium numa app ou site de quartos","Uma caução perdida num esquema","Nunca paguei"]],
+ q5:["Da última vez, como encontraste a pessoa?",["Um portal imobiliário (Idealista, SpareRoom, Craigslist…)","Uma app para partilhar casa (Badi…)","Grupos nas redes (Facebook, WhatsApp, Telegram)","Amigos ou passa-palavra","Residência da universidade ou da empresa","Uma agência"]],
+ q6:["Antes de irem viver juntos, como se conheceram?",["Pessoalmente: uma visita ou um café","Videochamada","Só mensagens","Não nos conhecemos antes"]],
+ q7:["Olhando para trás, resultou bem?",["Sim","Em parte","Não","Um de nós saiu mais cedo"]],
+ q8:["Alguma vez saíste de casa, ou quiseste sair, por causa das pessoas com quem vivias?",["Sim, saí","Quis, mas não saí","Não"]],
+ q9:["O que causou mais atrito nas tuas casas partilhadas?",["Limpezas e tarefas","Contas e dinheiro","Barulho ou visitas","Quem usa a cozinha ou a sala, e quando","Nada em especial"]],
+ q10:["Na tua última casa partilhada, como organizavam tarefas e contas?",["Um grupo de WhatsApp","Uma app (Splitwise ou semelhante)","Uma lista em papel","Não organizávamos"]],
+ contact:["Queres experimentar o piloto antes de todos? Deixa o teu email ou WhatsApp."]}},
+hi:{ui:{title:"घर साझा करना",sub:"घर बदलने और दूसरों के साथ रहने के बारे में 10 छोटे सवाल। सिर्फ़ 3 मिनट।",lang:"अपनी भाषा चुनें",start:"चलिए शुरू करें",next:"आगे",back:"पीछे",other:"अन्य",otherPh:"बताइए",many:"जो भी लागू हों, सब चुनें",optional:"वैकल्पिक",cityPh:"जैसे बार्सिलोना",contactPh:"ईमेल या WhatsApp",done:"धन्यवाद!",doneText:"नीचे टैप करके अपने जवाब WhatsApp पर सिसी को भेजें। जब तक आप नहीं भेजते, कुछ नहीं जाता।",send:"WhatsApp पर भेजें",copy:"मेरे जवाब कॉपी करें",copied:"कॉपी हो गया",again:"फिर से शुरू करें",or:"या उन्हें इस नंबर पर भेजें",step:"सवाल",of:"/"},
+ q:{city:["आप अभी किस शहर में रहते हैं?"],
+ q1:["पिछले एक साल में आपने कितनी बार घर बदला?",["0","1","2","3 या ज़्यादा"]],
+ q2:["पिछले एक साल में आपने इनमें से क्या किया?",["कमरा या फ़्लैटमेट ढूँढा","जाने वाले फ़्लैटमेट की जगह किसी को ढूँढा, या कमरा किराए पर दिया","इनमें से कुछ नहीं"],"अगर दोनों, तो सबसे हाल वाला चुनें।"],
+ q3:["पिछली बार जब आपने ढूँढा, तो जगह मिलने में कितना समय लगा?",["2 हफ़्ते से कम","2–4 हफ़्ते","1–3 महीने","इससे ज़्यादा"]],
+ q4:["क्या आपने कभी कमरा ढूँढने के लिए कुछ पैसे दिए हैं?",["एजेंसी फ़ीस","किसी कमरे वाली ऐप या वेबसाइट का प्रीमियम प्लान","धोखाधड़ी में गया डिपॉज़िट","कभी नहीं दिए"]],
+ q5:["पिछली बार आपको वह व्यक्ति कैसे मिला?",["प्रॉपर्टी वेबसाइट (Idealista, SpareRoom, Craigslist…)","फ़्लैटशेयर या रूममेट ऐप (Badi…)","सोशल मीडिया ग्रुप (Facebook, WhatsApp, Telegram)","दोस्तों या जान-पहचान से","यूनिवर्सिटी या कंपनी का आवास","एजेंसी"]],
+ q6:["साथ रहने से पहले आप कैसे मिले?",["आमने-सामने: घर देखने या कॉफ़ी पर","वीडियो कॉल","सिर्फ़ मैसेज","बिल्कुल नहीं मिले"]],
+ q7:["पीछे मुड़कर देखें तो, क्या आप अच्छे से साथ रह पाए?",["हाँ","कुछ हद तक","नहीं","हम में से कोई जल्दी चला गया"]],
+ q8:["क्या आपने कभी साथ रहने वालों की वजह से घर छोड़ा, या छोड़ना चाहा?",["हाँ, छोड़ दिया","चाहा, पर छोड़ा नहीं","नहीं"]],
+ q9:["आपके साझा घरों में सबसे ज़्यादा टकराव किस बात पर हुआ?",["सफ़ाई और घर के काम","बिल और पैसे","शोर या मेहमान","रसोई या लिविंग रूम कौन और कब इस्तेमाल करेगा","कुछ ख़ास नहीं"]],
+ q10:["आपके पिछले साझा घर में काम और बिल कैसे तय होते थे?",["WhatsApp ग्रुप","कोई ऐप (Splitwise या ऐसा ही)","काग़ज़ की लिस्ट","तय नहीं करते थे"]],
+ contact:["पायलट सबसे पहले आज़माना चाहते हैं? अपना ईमेल या WhatsApp छोड़ें।"]}}
+};
+
+/* English short labels for the WhatsApp summary */
+const SHORT = {city:"City",q1:"Moves in last 2 years",q2:"Last 2 years",a3:"Time to find a place",a4:"Paid to find a room",a5:"Found a home via",a6:"Visited before moving in",a7:"Looked for a home with",b3:"Time to fill the room",b4:"Found the person via",b5:"Met them before move-in",b6:"House rules agreed",q8:"Left because of flatmates",q9:"Friction",q10:"Organised chores/bills/coordination with",contact:"Pilot contact"};
+
+const EXTRA = {
+ en:{saved:"Your answers are in. Thank you for helping build Me × We!",share:"Share with a friend"},
+ es:{saved:"Tus respuestas están guardadas. ¡Gracias por ayudar a crear Me × We!",share:"Compartir con un amigo"},
+ ca:{saved:"Les teves respostes s’han desat. Gràcies per ajudar a crear Me × We!",share:"Comparteix amb un amic"},
+ fr:{saved:"Tes réponses sont enregistrées. Merci d’aider à créer Me × We !",share:"Partager avec un ami"},
+ it:{saved:"Le tue risposte sono salvate. Grazie per aiutarci a creare Me × We!",share:"Condividi con un amico"},
+ pt:{saved:"As tuas respostas foram guardadas. Obrigado por ajudares a criar o Me × We!",share:"Partilhar com um amigo"},
+ hi:{saved:"आपके जवाब सेव हो गए। Me × We बनाने में मदद के लिए धन्यवाद!",share:"किसी दोस्त के साथ शेयर करें"}
+};
+for (const k in EXTRA) Object.assign(T[k].ui, EXTRA[k]);
+
+/* v2 questions: 2-year window, track A (looked for a room) and track B (filled a room) */
+const NQ = {
+en:{sub:"Me × We matches people by lifestyle, so you live with someone who lives like you. This quick test (10 questions, 3 minutes) helps us see if people want it.",
+ q1:["How many times have you moved home in the last 2 years?",["0","1","2","3","4 or more"]],
+ q2:["In the last 2 years, which of these did you do?",["Looked for a room or flatmates","Replaced a flatmate or rented out a room","None of these"],"If both, pick the most recent."],
+ a5:"The last time, how did you find a home?",
+ a6:["Before moving in, who or what did you visit?",["The landlord","The flatmates","The home","The agent","No one, I moved in without visiting"]],
+ a7:["Have you looked for a home with someone?",["With a friend","With a partner","With a family member","Alone"]],
+ b3:["The last time, how long did it take to find someone for the room?",["Under 2 weeks","2–4 weeks","1–3 months","Longer"]],
+ b4:["How did you find them?",["A property website (Idealista, SpareRoom…)","A flatshare or roommate app (Badi…)","Social media groups (Facebook, WhatsApp, Telegram)","Friends or word of mouth","An agency"]],
+ b5:["Before they moved in, how did you meet them?",["In person","Video call","Only messages","We didn’t meet"]],
+ b6:["Did you agree on house rules before they moved in?",["Yes, written down","Yes, we talked it through","No"]],
+ coord:"Coordination and communication", q9help:"We’d love the details: tell us more in the box at the bottom.", q9ph:"Tell us more about what caused friction",
+ q10:["How did you organise chores and bills, and coordinate, in the last home you shared with someone?",["A WhatsApp group","An app (Splitwise or similar)","A paper list or whiteboard","Talking face to face","We didn’t"]]},
+es:{sub:"Me × We conecta a personas por su estilo de vida: vive con alguien que vive como tú. Este test rápido (10 preguntas, 3 minutos) nos ayuda a ver si interesa.",
+ q1:["¿Cuántas veces te has mudado en los últimos 2 años?",["0","1","2","3","4 o más"]],
+ q2:["En los últimos 2 años, ¿cuál de estas cosas hiciste?",["Busqué habitación o compañeros de piso","Sustituí a un compañero de piso o alquilé una habitación","Ninguna"],"Si hiciste las dos, elige la más reciente."],
+ a5:"La última vez, ¿cómo encontraste casa?",
+ a6:["Antes de mudarte, ¿a quién o qué visitaste?",["Al casero","A los compañeros de piso","La casa","Al agente","A nadie, me mudé sin visitar"]],
+ a7:["¿Has buscado casa con alguien?",["Con un amigo","Con mi pareja","Con un familiar","Solo/a"]],
+ b3:["La última vez, ¿cuánto tardaste en encontrar a alguien para la habitación?",["Menos de 2 semanas","2–4 semanas","1–3 meses","Más"]],
+ b4:["¿Cómo encontraste a esa persona?",["Un portal inmobiliario (Idealista, SpareRoom…)","Una app para compartir piso (Badi…)","Grupos en redes (Facebook, WhatsApp, Telegram)","Amigos o boca a boca","Una agencia"]],
+ b5:["Antes de que se mudara, ¿cómo os conocisteis?",["En persona","Videollamada","Solo mensajes","No nos conocimos"]],
+ b6:["¿Acordasteis normas de la casa antes de que se mudara?",["Sí, por escrito","Sí, lo hablamos","No"]],
+ coord:"Coordinación y comunicación", q9help:"Nos encantan los detalles: cuéntanos más en la casilla de abajo.", q9ph:"Cuéntanos qué causó roces",
+ q10:["En la última casa que compartiste, ¿cómo organizabais tareas, facturas y la coordinación?",["Un grupo de WhatsApp","Una app (Splitwise o similar)","Una lista en papel o pizarra","Hablando cara a cara","No lo organizábamos"]]},
+ca:{sub:"Me × We connecta persones pel seu estil de vida: viu amb algú que viu com tu. Aquest test ràpid (10 preguntes, 3 minuts) ens ajuda a veure si interessa.",
+ q1:["Quantes vegades t’has mudat els últims 2 anys?",["0","1","2","3","4 o més"]],
+ q2:["Els últims 2 anys, quina d’aquestes coses vas fer?",["Vaig buscar habitació o companys de pis","Vaig substituir un company de pis o vaig llogar una habitació","Cap"],"Si les vas fer totes dues, tria la més recent."],
+ a5:"L’última vegada, com vas trobar casa?",
+ a6:["Abans de mudar-te, a qui o què vas visitar?",["El propietari","Els companys de pis","La casa","L’agent","Ningú, em vaig mudar sense visitar"]],
+ a7:["Has buscat casa amb algú?",["Amb un amic","Amb la meva parella","Amb un familiar","Sol/a"]],
+ b3:["L’última vegada, quant vas trigar a trobar algú per a l’habitació?",["Menys de 2 setmanes","2–4 setmanes","1–3 mesos","Més"]],
+ b4:["Com vas trobar aquesta persona?",["Un portal immobiliari (Idealista, SpareRoom…)","Una app per compartir pis (Badi…)","Grups a les xarxes (Facebook, WhatsApp, Telegram)","Amics o boca-orella","Una agència"]],
+ b5:["Abans que es mudés, com us vau conèixer?",["En persona","Videotrucada","Només missatges","No ens vam conèixer"]],
+ b6:["Vau acordar normes de la casa abans que es mudés?",["Sí, per escrit","Sí, ho vam parlar","No"]],
+ coord:"Coordinació i comunicació", q9help:"Ens encanten els detalls: explica’ns-ho a la casella de sota.", q9ph:"Explica’ns què va causar friccions",
+ q10:["A l’última casa que vas compartir, com organitzàveu tasques, factures i la coordinació?",["Un grup de WhatsApp","Una app (Splitwise o similar)","Una llista en paper o pissarra","Parlant cara a cara","No ho organitzàvem"]]},
+fr:{sub:"Me × We met en relation les gens selon leur mode de vie : vis avec quelqu’un qui vit comme toi. Ce petit test (10 questions, 3 minutes) nous aide à voir si ça intéresse.",
+ q1:["Combien de fois as-tu déménagé ces 2 dernières années ?",["0","1","2","3","4 ou plus"]],
+ q2:["Ces 2 dernières années, qu’as-tu fait ?",["J’ai cherché une chambre ou des colocataires","J’ai remplacé un colocataire ou loué une chambre","Rien de tout ça"],"Si les deux, choisis le plus récent."],
+ a5:"La dernière fois, comment as-tu trouvé un logement ?",
+ a6:["Avant d’emménager, qui ou quoi as-tu visité ?",["Le propriétaire","Les colocataires","Le logement","L’agent","Personne, j’ai emménagé sans visiter"]],
+ a7:["As-tu cherché un logement avec quelqu’un ?",["Avec un ami","Avec mon/ma partenaire","Avec un membre de ma famille","Seul(e)"]],
+ b3:["La dernière fois, combien de temps as-tu mis à trouver quelqu’un pour la chambre ?",["Moins de 2 semaines","2–4 semaines","1–3 mois","Plus"]],
+ b4:["Comment as-tu trouvé cette personne ?",["Un site immobilier (Idealista, SpareRoom…)","Une appli de colocation (Badi…)","Des groupes sur les réseaux (Facebook, WhatsApp, Telegram)","Des amis ou le bouche-à-oreille","Une agence"]],
+ b5:["Avant son emménagement, comment vous êtes-vous rencontrés ?",["En personne","Appel vidéo","Seulement par messages","On ne s’est pas rencontrés"]],
+ b6:["Aviez-vous fixé des règles de la maison avant son emménagement ?",["Oui, par écrit","Oui, on en a parlé","Non"]],
+ coord:"La coordination et la communication", q9help:"On adore les détails : dis-nous en plus dans la case en bas.", q9ph:"Dis-nous ce qui a causé des tensions",
+ q10:["Dans le dernier logement que tu as partagé, comment organisiez-vous les tâches, les factures et la coordination ?",["Un groupe WhatsApp","Une appli (Splitwise ou autre)","Une liste papier ou un tableau","En se parlant en face","On ne s’organisait pas"]]},
+it:{sub:"Me × We mette in contatto le persone in base allo stile di vita: vivi con qualcuno che vive come te. Questo test veloce (10 domande, 3 minuti) ci aiuta a capire se interessa.",
+ q1:["Quante volte hai cambiato casa negli ultimi 2 anni?",["0","1","2","3","4 o più"]],
+ q2:["Negli ultimi 2 anni, cosa hai fatto?",["Ho cercato una stanza o coinquilini","Ho sostituito un coinquilino o affittato una stanza","Nessuna delle due"],"Se entrambe, scegli la più recente."],
+ a5:"L’ultima volta, come hai trovato casa?",
+ a6:["Prima di trasferirti, chi o cosa hai visitato?",["Il proprietario","I coinquilini","La casa","L’agente","Nessuno, mi sono trasferito/a senza visitare"]],
+ a7:["Hai cercato casa insieme a qualcuno?",["Con un amico","Con il/la partner","Con un familiare","Da solo/a"]],
+ b3:["L’ultima volta, quanto ci hai messo a trovare qualcuno per la stanza?",["Meno di 2 settimane","2–4 settimane","1–3 mesi","Di più"]],
+ b4:["Come hai trovato questa persona?",["Un portale immobiliare (Idealista, SpareRoom…)","Un’app per coinquilini (Badi…)","Gruppi social (Facebook, WhatsApp, Telegram)","Amici o passaparola","Un’agenzia"]],
+ b5:["Prima che si trasferisse, come vi siete conosciuti?",["Di persona","Videochiamata","Solo messaggi","Non ci siamo conosciuti"]],
+ b6:["Avete concordato le regole della casa prima che si trasferisse?",["Sì, per iscritto","Sì, ne abbiamo parlato","No"]],
+ coord:"Coordinamento e comunicazione", q9help:"Ci piacciono i dettagli: raccontaci di più nella casella in fondo.", q9ph:"Raccontaci cosa ha creato attriti",
+ q10:["Nell’ultima casa che hai condiviso, come organizzavate faccende, bollette e coordinamento?",["Un gruppo WhatsApp","Un’app (Splitwise o simile)","Una lista di carta o una lavagna","Parlandone di persona","Non le organizzavamo"]]},
+pt:{sub:"O Me × We junta pessoas pelo estilo de vida: vive com alguém que vive como tu. Este teste rápido (10 perguntas, 3 minutos) ajuda-nos a perceber se há interesse.",
+ q1:["Quantas vezes mudaste de casa nos últimos 2 anos?",["0","1","2","3","4 ou mais"]],
+ q2:["Nos últimos 2 anos, qual destas coisas fizeste?",["Procurei quarto ou colegas de casa","Substituí um colega de casa ou arrendei um quarto","Nenhuma"],"Se fizeste as duas, escolhe a mais recente."],
+ a5:"Da última vez, como encontraste casa?",
+ a6:["Antes de te mudares, quem ou o quê visitaste?",["O senhorio","Os colegas de casa","A casa","O agente","Ninguém, mudei-me sem visitar"]],
+ a7:["Já procuraste casa com alguém?",["Com um amigo","Com o meu/a minha parceiro/a","Com um familiar","Sozinho/a"]],
+ b3:["Da última vez, quanto tempo demoraste a encontrar alguém para o quarto?",["Menos de 2 semanas","2–4 semanas","1–3 meses","Mais"]],
+ b4:["Como encontraste essa pessoa?",["Um portal imobiliário (Idealista, SpareRoom…)","Uma app para partilhar casa (Badi…)","Grupos nas redes (Facebook, WhatsApp, Telegram)","Amigos ou passa-palavra","Uma agência"]],
+ b5:["Antes de se mudar, como se conheceram?",["Pessoalmente","Videochamada","Só mensagens","Não nos conhecemos"]],
+ b6:["Combinaram regras da casa antes de se mudar?",["Sim, por escrito","Sim, falámos sobre isso","Não"]],
+ coord:"Coordenação e comunicação", q9help:"Adoramos detalhes: conta-nos mais na caixa em baixo.", q9ph:"Conta-nos o que causou atrito",
+ q10:["Na última casa que partilhaste, como organizavam tarefas, contas e a coordenação?",["Um grupo de WhatsApp","Uma app (Splitwise ou semelhante)","Uma lista em papel ou quadro","Falando cara a cara","Não organizávamos"]]},
+hi:{sub:"Me × We लोगों को उनकी जीवनशैली के हिसाब से मिलाता है: उसके साथ रहिए जो आपकी तरह रहता है। यह छोटा टेस्ट (10 सवाल, 3 मिनट) हमें समझने में मदद करता है कि लोगों को इसमें दिलचस्पी है या नहीं।",
+ q1:["पिछले 2 सालों में आपने कितनी बार घर बदला?",["0","1","2","3","4 या ज़्यादा"]],
+ q2:["पिछले 2 सालों में आपने इनमें से क्या किया?",["कमरा या फ़्लैटमेट ढूँढा","किसी फ़्लैटमेट की जगह किसी को ढूँढा, या कमरा किराए पर दिया","इनमें से कुछ नहीं"],"अगर दोनों, तो सबसे हाल वाला चुनें।"],
+ a5:"पिछली बार आपको घर कैसे मिला?",
+ a6:["शिफ़्ट होने से पहले आप किससे मिले या क्या देखा?",["मकान मालिक","फ़्लैटमेट","घर","एजेंट","किसी से नहीं, बिना देखे शिफ़्ट हुए"]],
+ a7:["क्या आपने किसी के साथ मिलकर घर ढूँढा है?",["दोस्त के साथ","पार्टनर के साथ","परिवार के किसी सदस्य के साथ","अकेले"]],
+ b3:["पिछली बार कमरे के लिए किसी को ढूँढने में कितना समय लगा?",["2 हफ़्ते से कम","2–4 हफ़्ते","1–3 महीने","इससे ज़्यादा"]],
+ b4:["वह व्यक्ति आपको कैसे मिला?",["प्रॉपर्टी वेबसाइट (Idealista, SpareRoom…)","फ़्लैटशेयर या रूममेट ऐप (Badi…)","सोशल मीडिया ग्रुप (Facebook, WhatsApp, Telegram)","दोस्तों या जान-पहचान से","एजेंसी"]],
+ b5:["उनके शिफ़्ट होने से पहले आप कैसे मिले?",["आमने-सामने","वीडियो कॉल","सिर्फ़ मैसेज","नहीं मिले"]],
+ b6:["क्या उनके शिफ़्ट होने से पहले आपने घर के नियम तय किए थे?",["हाँ, लिखकर","हाँ, बात करके","नहीं"]],
+ coord:"तालमेल और बातचीत", q9help:"हमें पूरी बात जानना अच्छा लगेगा: सबसे नीचे वाले बॉक्स में और बताइए।", q9ph:"बताइए किस बात पर टकराव हुआ",
+ q10:["पिछली बार जब आपने किसी के साथ घर साझा किया, तो काम, बिल और तालमेल कैसे संभालते थे?",["WhatsApp ग्रुप","कोई ऐप (Splitwise या ऐसा ही)","काग़ज़ की लिस्ट या बोर्ड","आमने-सामने बात करके","तय नहीं करते थे"]]}
+};
+for (const k in NQ){
+  const o = T[k].q, n = NQ[k];
+  T[k].ui.sub = n.sub;
+  T[k].q = {
+    city:o.city, q1:n.q1, q2:n.q2,
+    a3:[o.q3[0],o.q3[1]], a4:o.q4, a5:[n.a5,o.q5[1]], a6:n.a6, a7:n.a7,
+    b3:n.b3, b4:n.b4, b5:n.b5, b6:n.b6,
+    q8:o.q8,
+    q9:[o.q9[0],[...o.q9[1].slice(0,4),n.coord,o.q9[1][4]],n.q9help,n.q9ph],
+    q10:n.q10, contact:o.contact
+  };
+}
+
+/* v3 fixes: whole-flat option, "no flatmates" option, clearer contact question */
+const FIX = {
+ en:{flat:"Looked for a whole flat",nf:"I don’t live with flatmates",contact:"Want early access to the pilot? Leave your email or WhatsApp number so we can reach you, or just write “yes” if you’re interested."},
+ es:{flat:"Busqué un piso entero",nf:"No vivo con compañeros de piso",contact:"¿Quieres probar el piloto antes que nadie? Deja tu email o número de WhatsApp para que podamos contactarte, o simplemente escribe “sí” si te interesa."},
+ ca:{flat:"Vaig buscar un pis sencer",nf:"No visc amb companys de pis",contact:"Vols provar el pilot abans que ningú? Deixa el teu correu o número de WhatsApp perquè et puguem contactar, o simplement escriu “sí” si t’interessa."},
+ fr:{flat:"J’ai cherché un appartement entier",nf:"Je ne vis pas en colocation",contact:"Envie de tester le pilote en avant-première ? Laisse ton e-mail ou ton numéro WhatsApp pour qu’on puisse te contacter, ou écris simplement « oui » si ça t’intéresse."},
+ it:{flat:"Ho cercato un appartamento intero",nf:"Non vivo con coinquilini",contact:"Vuoi provare il progetto pilota in anteprima? Lascia la tua email o il tuo numero WhatsApp così possiamo contattarti, oppure scrivi semplicemente “sì” se ti interessa."},
+ pt:{flat:"Procurei uma casa inteira",nf:"Não vivo com colegas de casa",contact:"Queres experimentar o piloto antes de todos? Deixa o teu email ou número de WhatsApp para te podermos contactar, ou escreve simplesmente “sim” se tiveres interesse."},
+ hi:{flat:"पूरा फ़्लैट ढूँढा",nf:"मैं फ़्लैटमेट के साथ नहीं रहता/रहती",contact:"पायलट सबसे पहले आज़माना चाहते हैं? अपना ईमेल या WhatsApp नंबर छोड़ें ताकि हम आपसे संपर्क कर सकें, या अगर दिलचस्पी है तो बस “हाँ” लिख दें।"}
+};
+for (const k in FIX){
+  const q = T[k].q, f = FIX[k];
+  q.q2 = [q.q2[0],[q.q2[1][0],f.flat,q.q2[1][1],q.q2[1][2]],q.q2[2]];
+  q.q9 = [q.q9[0],[...q.q9[1],f.nf],q.q9[2],q.q9[3]];
+  q.q10 = [q.q10[0],[...q.q10[1],f.nf]];
+  q.contact = [f.contact];
+}
+
+
+let lang = "en", answers = {}, order = [], pos = -1, view = "lang";
+const card = document.getElementById("card");
+const L = () => T[lang];
+
+function flow(){
+  const seq = ["city","q1","q2"];
+  const a2 = answers.q2;
+  if (a2 && (a2.sel.includes(0) || a2.sel.includes(1) || (a2.other && !a2.sel.length))) seq.push("a3","a4","a5","a6","a7");
+  else if (a2 && a2.sel.includes(2)) seq.push("b3","b4","b5","b6");
+  seq.push("q8","q9","q10","contact");
+  return seq;
+}
+function numbered(){ return flow().filter(id => id !== "city" && id !== "contact"); }
+function questionNumber(id){ const i = numbered().indexOf(id); return i < 0 ? null : i + 1; }
+
+function progress(){
+  const seq = flow();
+  const frac = view === "lang" ? 0 : view === "intro" ? 0.02 : view === "done" ? 1 : Math.min(0.96,(pos+1)/seq.length);
+  const path = document.getElementById("path");
+  const w = path.clientWidth - 28 - 34;
+  document.getElementById("fill").style.width = (frac * w) + "px";
+  document.getElementById("walker").style.left = (frac * w) + "px";
+}
+
+function el(tag, attrs={}, ...kids){
+  const e = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs)){
+    if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids) if (kid != null) e.append(kid);
+  return e;
+}
+function wm(){ return el("span",{class:"wm","aria-label":"me × we"},el("span",{class:"m"},"w"),"e",el("span",{class:"x"},"×"),"we"); }
+function rich(t){ const out=[]; t.split("Me × We").forEach((part,i)=>{ if(i) out.push(wm()); if(part) out.push(part); }); return out; }
+function enter(){ card.classList.remove("enter"); void card.offsetWidth; card.classList.add("enter"); }
+
+function renderLang(){
+  view = "lang"; card.replaceChildren(); enter();
+  card.append(
+    el("p",{class:"eyebrow"},wm()),
+    el("h1",{},"Sharing a home"),
+    el("p",{class:"sub"},"Choose your language · Elige tu idioma · Tria la teva llengua"),
+  );
+  const grid = el("div",{class:"opts langs"});
+  for (const [code,name] of LANGS){
+    grid.append(el("button",{class:"opt",type:"button",id:"lang-"+code,lang:code,onclick:()=>{lang=code;document.documentElement.lang=code;renderIntro();}},name));
+  }
+  card.append(grid); document.getElementById("langbtn").hidden = true; progress();
+}
+
+function renderIntro(){
+  view = "intro"; card.replaceChildren(); enter();
+  const u = L().ui, lb = document.getElementById("langbtn");
+  lb.hidden = false; lb.textContent = lang.toUpperCase();
+  card.append(
+    el("p",{class:"eyebrow"},wm()),
+    el("h1",{},u.title),
+    el("p",{class:"sub"},...rich(u.sub)),
+    el("button",{class:"btn wide",type:"button",id:"start",onclick:()=>{pos=0;renderQ();}},u.start)
+  );
+  progress();
+}
+
+function current(){ return flow()[pos]; }
+
+function renderQ(){
+  view = "q"; card.replaceChildren(); enter();
+  const id = current(), q = QS[id], u = L().ui, tq = L().q[id];
+  const n = questionNumber(id);
+  card.append(el("p",{class:"eyebrow"}, n ? `${u.step} ${n} ${u.of} ${numbered().length}` : (q.optional ? u.optional : wm())));
+  card.append(el("h2",{},tq[0]));
+  if (tq[2]) card.append(el("p",{class:"help"},tq[2]));
+  const ans = answers[id] || (answers[id] = q.kind === "text" ? {text:""} : {sel:[],other:false,otherText:""});
+
+  const nextBtn = el("button",{class:"btn",type:"button",id:"next",onclick:goNext},u.next);
+  const valid = () => q.kind === "text" ? (q.optional || ans.text.trim().length > 0) : (ans.sel.length > 0 || (ans.other && ans.otherText.trim().length > 0));
+  const refresh = () => { nextBtn.disabled = !valid(); };
+
+  if (q.kind === "text"){
+    const inp = el("input",{type:"text",id:"in-"+id,autocomplete:id==="city"?"address-level2":"off",placeholder:id==="city"?u.cityPh:u.contactPh,value:ans.text,"aria-label":tq[0]});
+    inp.addEventListener("input",()=>{ans.text=inp.value;refresh();});
+    inp.addEventListener("keydown",e=>{ if(e.key==="Enter" && valid()) goNext(); });
+    card.append(inp);
+    setTimeout(()=>inp.focus({preventScroll:true}),60);
+  } else {
+    if (q.kind === "many") card.append(el("p",{class:"help"},u.many));
+    const box = el("div",{class:"opts",role:q.kind==="one"?"radiogroup":"group","aria-label":tq[0]});
+    const otherIn = el("input",{type:"text",class:"other-in",id:"other-"+id,placeholder:tq[3]||u.otherPh,value:ans.otherText,"aria-label":u.other});
+    otherIn.addEventListener("input",()=>{ ans.otherText=otherIn.value; const has=otherIn.value.trim().length>0; if(has && q.kind==="one") ans.sel=[]; ans.other=has; sync(); });
+    otherIn.addEventListener("keydown",e=>{ if(e.key==="Enter" && valid()) goNext(); });
+    const btns = [];
+    const sync = () => { btns.forEach(([b,i])=> b.setAttribute("aria-pressed", String(i==="o" ? ans.other : ans.sel.includes(i)))); refresh(); };
+    tq[1].forEach((label,i)=>{
+      const b = el("button",{class:"opt"+(q.kind==="one"?" round":""),type:"button",id:`${id}-o${i}`,"aria-pressed":"false",onclick:()=>{
+        if (q.kind==="one"){ ans.sel=[i]; ans.other=false; } else { ans.sel = ans.sel.includes(i) ? ans.sel.filter(x=>x!==i) : [...ans.sel,i]; }
+        sync();
+      }}, el("span",{class:"tick","aria-hidden":"true"}), el("span",{},label));
+      btns.push([b,i]); box.append(b);
+    });
+    const ob = el("button",{class:"opt"+(q.kind==="one"?" round":""),type:"button",id:`${id}-other`,"aria-pressed":"false",onclick:()=>{
+      if (q.kind==="one"){ ans.sel=[]; ans.other=true; } else ans.other=!ans.other;
+      sync(); setTimeout(()=>otherIn.focus({preventScroll:true}),40);
+    }}, el("span",{class:"tick","aria-hidden":"true"}), el("span",{},u.other));
+    btns.push([ob,"o"]); box.append(ob);
+    card.append(box, otherIn);
+    sync();
+  }
+  const back = el("button",{class:"btn ghost",type:"button",id:"back",onclick:()=>{ if(pos>0){pos--;renderQ();} else renderIntro(); }},"← "+u.back);
+  card.append(el("div",{class:"row"},back,nextBtn));
+  refresh(); progress();
+}
+
+function goNext(){
+  const seq = flow();
+  if (pos < seq.length-1){ pos++; renderQ(); } else renderDone();
+}
+
+function summary(){
+  const lines = ["Me × We survey", "Language: "+lang.toUpperCase()];
+  for (const id of flow()){
+    const a = answers[id]; if (!a) continue;
+    let v = "";
+    if (QS[id].kind === "text") v = a.text.trim();
+    else {
+      const parts = a.sel.map(i => T.en.q[id][1][i]);
+      if (a.other && a.otherText.trim()) parts.push("Other: " + a.otherText.trim());
+      v = parts.join("; ");
+    }
+    if (!v) continue;
+    const n = questionNumber(id);
+    lines.push((n ? n+". " : "") + SHORT[id] + ": " + v);
+  }
+  return lines.join("\n");
+}
+
+function rowData(){
+  const r = {lang}, seq = flow();
+  for (const id of Object.keys(QS)){
+    const a = answers[id];
+    if (!a || !seq.includes(id)){ r[id] = ""; continue; }
+    if (QS[id].kind === "text") r[id] = a.text.trim();
+    else { const parts = a.sel.map(i => T.en.q[id][1][i]); if (a.other && a.otherText.trim()) parts.push("Other: " + a.otherText.trim()); r[id] = parts.join("; "); }
+  }
+  return r;
+}
+
+function againBtn(u){ return el("button",{class:"btn ghost",type:"button",id:"again",onclick:()=>{answers={};pos=-1;renderLang();}},"↺ "+u.again); }
+
+function renderDone(){
+  view = "done"; card.replaceChildren(); enter();
+  const u = L().ui;
+  if (!SHEET_URL){ renderWhatsApp(); return; }
+  const msg = el("p",{class:"sub"},"…");
+  card.append(el("p",{class:"eyebrow"},wm()), el("h1",{},u.done), msg);
+  progress();
+  fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(rowData())})
+    .then(()=>{
+      msg.replaceChildren(...rich(u.saved));
+      const share = "https://wa.me/?text=" + encodeURIComponent(location.href.split("#")[0]);
+      card.append(el("a",{class:"btn green wide",href:share,target:"_blank",rel:"noopener",style:"text-align:center;text-decoration:none;display:block"},u.share), againBtn(u));
+      confetti();
+    })
+    .catch(()=>{ card.replaceChildren(); renderWhatsApp(); });
+}
+
+function renderWhatsApp(){
+  const u = L().ui, text = summary();
+  const wa = "https://wa.me/" + PHONE_WA + "?text=" + encodeURIComponent(text);
+  const copyBtn = el("button",{class:"btn green wide",type:"button",id:"copy"},u.copy);
+  copyBtn.addEventListener("click", async ()=>{
+    try { await navigator.clipboard.writeText(text); copyBtn.textContent = u.copied; }
+    catch(e){ const r=document.createRange(); r.selectNodeContents(pre); const s=getSelection(); s.removeAllRanges(); s.addRange(r); }
+  });
+  const pre = el("p",{class:"note",style:"white-space:pre-wrap;user-select:all;background:#F4FBF3;border-radius:12px;padding:10px 12px"},text);
+  card.append(
+    el("p",{class:"eyebrow"},wm()),
+    el("h1",{},u.done),
+    el("p",{class:"sub"},u.doneText),
+    el("a",{class:"btn wide",href:wa,target:"_blank",rel:"noopener",id:"send",style:"text-align:center;text-decoration:none;display:block"},u.send),
+    copyBtn,
+    el("p",{class:"note"},u.or+" ", el("span",{class:"sel"},PHONE_DISPLAY)),
+    pre,
+    el("button",{class:"btn ghost",type:"button",id:"again",onclick:()=>{answers={};pos=-1;renderLang();}},"↺ "+u.again)
+  );
+  progress(); confetti();
+}
+
+document.getElementById("langbtn").addEventListener("click",()=>{ renderLang(); });
+addEventListener("resize",progress);
+
+/* confetti at the end */
+function confetti(){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = document.getElementById("fx"), x = c.getContext("2d");
+  const dpr = Math.min(2, devicePixelRatio||1); c.width = innerWidth*dpr; c.height = innerHeight*dpr; x.scale(dpr,dpr);
+  const cols = ["#D61F6E","#0B9A41","#A8396A","#2E6B2E","#F7C6D8","#C1EABE"];
+  const ps = Array.from({length:140},()=>({x:innerWidth/2+(Math.random()-.5)*120,y:innerHeight*0.35,vx:(Math.random()-.5)*9,vy:-Math.random()*11-4,r:Math.random()*6+4,c:cols[Math.random()*cols.length|0],a:Math.random()*6,s:(Math.random()-.5)*.3,cross:Math.random()<.35}));
+  let t=0;
+  (function tick(){
+    x.clearRect(0,0,innerWidth,innerHeight); t++;
+    for (const p of ps){ p.vy+=.28; p.x+=p.vx; p.y+=p.vy; p.a+=p.s;
+      x.save(); x.translate(p.x,p.y); x.rotate(p.a); x.fillStyle=p.c; x.strokeStyle=p.c;
+      if (p.cross){ x.lineWidth=3; x.lineCap="round"; x.beginPath(); x.moveTo(-p.r,-p.r); x.lineTo(p.r,p.r); x.moveTo(p.r,-p.r); x.lineTo(-p.r,p.r); x.stroke(); }
+      else x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);
+      x.restore(); }
+    if (t<170) requestAnimationFrame(tick); else x.clearRect(0,0,innerWidth,innerHeight);
+  })();
+}
+
+renderLang();
+</script>
+
+</html>
