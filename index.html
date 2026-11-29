@@ -60,6 +60,8 @@ h2{font-family:var(--display);font-weight:800;font-size:clamp(23px,5.6vw,28px);l
 .opt.round[aria-pressed="true"] .tick::after{border-radius:50%}
 .opt:focus-visible,.btn:focus-visible,.langbtn:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
 .langs .opt{justify-content:center;text-align:center;font-weight:700}
+textarea{font:500 18px var(--body);width:100%;border:2.5px solid var(--forest);border-radius:14px;padding:13px 14px;background:#fff;color:var(--ink);resize:vertical;min-height:110px}
+textarea:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
 input[type=text]{font:500 18px var(--body);width:100%;border:2.5px solid var(--forest);border-radius:14px;padding:13px 14px;background:#fff;color:var(--ink)}
 .other-in{margin-top:-2px}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -121,6 +123,7 @@ const QS = {
   a3:{kind:"one"}, a4:{kind:"many"}, a5:{kind:"many"}, a6:{kind:"many"}, a7:{kind:"many"},
   b3:{kind:"one"}, b4:{kind:"many"}, b5:{kind:"many"}, b6:{kind:"many"},
   q8:{kind:"many"}, q9:{kind:"many"}, q10:{kind:"many"},
+  home:{kind:"text",optional:true,long:true},
   contact:{kind:"text",optional:true}
 };
 
@@ -219,7 +222,7 @@ hi:{ui:{title:"घर साझा करना",sub:"घर बदलने औ
 };
 
 /* English short labels for the WhatsApp summary */
-const SHORT = {city:"City",q1:"Moves in last 2 years",q2:"Last 2 years",a3:"Time to find a place",a4:"Paid to find a room",a5:"Found a home via",a6:"Visited before moving in",a7:"Looked for a home with",b3:"Time to fill the room",b4:"Found the person via",b5:"Met them before move-in",b6:"House rules agreed",q8:"Left because of flatmates",q9:"Friction",q10:"Organised chores/bills/coordination with",contact:"Pilot contact"};
+const SHORT = {city:"City",q1:"Moves in last 2 years",q2:"Last 2 years",a3:"Time to find a place",a4:"Paid to find a room",a5:"Found a home via",a6:"Visited before moving in",a7:"Looked for a home with",b3:"Time to fill the room",b4:"Found the person via",b5:"Met them before move-in",b6:"House rules agreed",q8:"Left because of flatmates",q9:"Friction",q10:"Organised chores/bills/coordination with",contact:"Pilot contact",home:"What home means"};
 
 const EXTRA = {
  en:{saved:"Your answers are in. Thank you for helping build Me × We!",share:"Share with a friend"},
@@ -334,21 +337,34 @@ for (const k in NQ){
 
 /* v3 fixes: whole-flat option, "no flatmates" option, clearer contact question */
 const FIX = {
- en:{flat:"Looked for a whole flat",nf:"I don’t live with flatmates",contact:"Want early access to the pilot? Leave your email or WhatsApp number so we can reach you, or just write “yes” if you’re interested."},
- es:{flat:"Busqué un piso entero",nf:"No vivo con compañeros de piso",contact:"¿Quieres probar el piloto antes que nadie? Deja tu email o número de WhatsApp para que podamos contactarte, o simplemente escribe “sí” si te interesa."},
- ca:{flat:"Vaig buscar un pis sencer",nf:"No visc amb companys de pis",contact:"Vols provar el pilot abans que ningú? Deixa el teu correu o número de WhatsApp perquè et puguem contactar, o simplement escriu “sí” si t’interessa."},
- fr:{flat:"J’ai cherché un appartement entier",nf:"Je ne vis pas en colocation",contact:"Envie de tester le pilote en avant-première ? Laisse ton e-mail ou ton numéro WhatsApp pour qu’on puisse te contacter, ou écris simplement « oui » si ça t’intéresse."},
- it:{flat:"Ho cercato un appartamento intero",nf:"Non vivo con coinquilini",contact:"Vuoi provare il progetto pilota in anteprima? Lascia la tua email o il tuo numero WhatsApp così possiamo contattarti, oppure scrivi semplicemente “sì” se ti interessa."},
- pt:{flat:"Procurei uma casa inteira",nf:"Não vivo com colegas de casa",contact:"Queres experimentar o piloto antes de todos? Deixa o teu email ou número de WhatsApp para te podermos contactar, ou escreve simplesmente “sim” se tiveres interesse."},
- hi:{flat:"पूरा फ़्लैट ढूँढा",nf:"मैं फ़्लैटमेट के साथ नहीं रहता/रहती",contact:"पायलट सबसे पहले आज़माना चाहते हैं? अपना ईमेल या WhatsApp नंबर छोड़ें ताकि हम आपसे संपर्क कर सकें, या अगर दिलचस्पी है तो बस “हाँ” लिख दें।"}
+ en:{flat:"Looked for a room, flatmates or an apartment",rent:"Rented out a room or an apartment, or replaced a flatmate",b3:"The last time, how long did it take to find someone for the room or apartment?",nf:"I don’t live with flatmates",contact:"Want early access to the pilot? Leave your email or WhatsApp number so we can reach you, or just write “yes” if you’re interested."},
+ es:{flat:"Busqué habitación, compañeros de piso o un piso",rent:"Alquilé una habitación o un piso a otra persona, o sustituí a un compañero de piso",b3:"La última vez, ¿cuánto tardaste en encontrar a alguien para la habitación o el piso?",nf:"No vivo con compañeros de piso",contact:"¿Quieres probar el piloto antes que nadie? Deja tu email o número de WhatsApp para que podamos contactarte, o simplemente escribe “sí” si te interesa."},
+ ca:{flat:"Vaig buscar habitació, companys de pis o un pis",rent:"Vaig llogar una habitació o un pis a algú, o vaig substituir un company de pis",b3:"L’última vegada, quant vas trigar a trobar algú per a l’habitació o el pis?",nf:"No visc amb companys de pis",contact:"Vols provar el pilot abans que ningú? Deixa el teu correu o número de WhatsApp perquè et puguem contactar, o simplement escriu “sí” si t’interessa."},
+ fr:{flat:"J’ai cherché une chambre, des colocataires ou un appartement",rent:"J’ai loué une chambre ou un appartement à quelqu’un, ou remplacé un colocataire",b3:"La dernière fois, combien de temps as-tu mis à trouver quelqu’un pour la chambre ou l’appartement ?",nf:"Je ne vis pas en colocation",contact:"Envie de tester le pilote en avant-première ? Laisse ton e-mail ou ton numéro WhatsApp pour qu’on puisse te contacter, ou écris simplement « oui » si ça t’intéresse."},
+ it:{flat:"Ho cercato una stanza, coinquilini o un appartamento",rent:"Ho affittato una stanza o un appartamento a qualcuno, o sostituito un coinquilino",b3:"L’ultima volta, quanto ci hai messo a trovare qualcuno per la stanza o l’appartamento?",nf:"Non vivo con coinquilini",contact:"Vuoi provare il progetto pilota in anteprima? Lascia la tua email o il tuo numero WhatsApp così possiamo contattarti, oppure scrivi semplicemente “sì” se ti interessa."},
+ pt:{flat:"Procurei quarto, colegas de casa ou uma casa",rent:"Arrendei um quarto ou uma casa a alguém, ou substituí um colega de casa",b3:"Da última vez, quanto tempo demoraste a encontrar alguém para o quarto ou a casa?",nf:"Não vivo com colegas de casa",contact:"Queres experimentar o piloto antes de todos? Deixa o teu email ou número de WhatsApp para te podermos contactar, ou escreve simplesmente “sim” se tiveres interesse."},
+ hi:{flat:"कमरा, फ़्लैटमेट या फ़्लैट ढूँढा",rent:"किसी को कमरा या फ़्लैट किराए पर दिया, या किसी फ़्लैटमेट की जगह किसी को ढूँढा",b3:"पिछली बार कमरे या फ़्लैट के लिए किसी को ढूँढने में कितना समय लगा?",nf:"मैं फ़्लैटमेट के साथ नहीं रहता/रहती",contact:"पायलट सबसे पहले आज़माना चाहते हैं? अपना ईमेल या WhatsApp नंबर छोड़ें ताकि हम आपसे संपर्क कर सकें, या अगर दिलचस्पी है तो बस “हाँ” लिख दें।"}
 };
 for (const k in FIX){
   const q = T[k].q, f = FIX[k];
-  q.q2 = [q.q2[0],[q.q2[1][0],f.flat,q.q2[1][1],q.q2[1][2]],q.q2[2]];
+  q.q2 = [q.q2[0],[f.flat,f.rent,q.q2[1][2]],q.q2[2]];
+  q.b3 = [f.b3,q.b3[1]];
   q.q9 = [q.q9[0],[...q.q9[1],f.nf],q.q9[2],q.q9[3]];
   q.q10 = [q.q10[0],[...q.q10[1],f.nf]];
   q.contact = [f.contact];
 }
+
+/* v4: open question about home, asked last before the contact box */
+const HOMEQ = {
+ en:["What does home mean to you?","A few words, a memory, a feeling…"],
+ es:["¿Qué significa hogar para ti?","Unas palabras, un recuerdo, una sensación…"],
+ ca:["Què vol dir casa per a tu?","Unes paraules, un record, una sensació…"],
+ fr:["Que signifie « chez soi » pour toi ?","Quelques mots, un souvenir, une sensation…"],
+ it:["Cosa significa casa per te?","Qualche parola, un ricordo, una sensazione…"],
+ pt:["O que significa casa para ti?","Algumas palavras, uma memória, uma sensação…"],
+ hi:["आपके लिए घर का क्या मतलब है?","कुछ शब्द, कोई याद, कोई एहसास…"]
+};
+for (const k in HOMEQ) T[k].q.home = HOMEQ[k];
 
 
 let lang = "en", answers = {}, order = [], pos = -1, view = "lang";
@@ -358,12 +374,12 @@ const L = () => T[lang];
 function flow(){
   const seq = ["city","q1","q2"];
   const a2 = answers.q2;
-  if (a2 && (a2.sel.includes(0) || a2.sel.includes(1) || (a2.other && !a2.sel.length))) seq.push("a3","a4","a5","a6","a7");
-  else if (a2 && a2.sel.includes(2)) seq.push("b3","b4","b5","b6");
-  seq.push("q8","q9","q10","contact");
+  if (a2 && (a2.sel.includes(0) || (a2.other && !a2.sel.length))) seq.push("a3","a4","a5","a6","a7");
+  else if (a2 && a2.sel.includes(1)) seq.push("b3","b4","b5","b6");
+  seq.push("q8","q9","q10","home","contact");
   return seq;
 }
-function numbered(){ return flow().filter(id => id !== "city" && id !== "contact"); }
+function numbered(){ return flow().filter(id => id !== "city" && id !== "contact" && id !== "home"); }
 function questionNumber(id){ const i = numbered().indexOf(id); return i < 0 ? null : i + 1; }
 
 function progress(){
@@ -431,9 +447,13 @@ function renderQ(){
   const refresh = () => { nextBtn.disabled = !valid(); };
 
   if (q.kind === "text"){
-    const inp = el("input",{type:"text",id:"in-"+id,autocomplete:id==="city"?"address-level2":"off",placeholder:id==="city"?u.cityPh:u.contactPh,value:ans.text,"aria-label":tq[0]});
+    const ph = id==="city" ? u.cityPh : (tq[1] || u.contactPh);
+    const inp = q.long
+      ? el("textarea",{id:"in-"+id,rows:"4",placeholder:ph,"aria-label":tq[0]})
+      : el("input",{type:"text",id:"in-"+id,autocomplete:id==="city"?"address-level2":"off",placeholder:ph,value:ans.text,"aria-label":tq[0]});
+    if (q.long) inp.value = ans.text;
     inp.addEventListener("input",()=>{ans.text=inp.value;refresh();});
-    inp.addEventListener("keydown",e=>{ if(e.key==="Enter" && valid()) goNext(); });
+    if (!q.long) inp.addEventListener("keydown",e=>{ if(e.key==="Enter" && valid()) goNext(); });
     card.append(inp);
     setTimeout(()=>inp.focus({preventScroll:true}),60);
   } else {
